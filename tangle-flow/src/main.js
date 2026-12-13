@@ -938,8 +938,10 @@ let onClose = null;
  * actions: [{ label, sub, plain, red, disabled, run }]; close: what the X does (default: close);
  * ribbon: the title sits on the pink ribbon under a gift box (daily gift); sound: what is heard as it opens.
  */
-function showPanel({ title, body, actions, close, ribbon = false, sound = 'open' }) {
+function showPanel({ title, body, actions, close, ribbon = false, sound = 'open', layout = '' }) {
   if (sound) play(sound);
+  // 'side': the picture on the left, the words and the buttons stacked on the right (Level Failed).
+  $('overlay').querySelector('.panel').classList.toggle('side', layout === 'side');
   const tab = $('panelTitle');
   tab.innerHTML = `<span>${title}</span>`;
   tab.classList.toggle('ribbon', ribbon);
@@ -1132,9 +1134,15 @@ function fail() {
   }
   showPanel({
     title: t('level', { n: progress.level }),
-    body: `<div class="banner big">${img('heart-broken')}<span>${t('failed')}</span></div>${REWARD_FAIL ? rewardHtml(REWARD_FAIL) : ''}`,
-    actions: [{ label: t('retry'), run: startLevel }],
+    // The user, 13 December 2026: ChatGPT's third alternative (art/raw/fail-alt/fail-alt-3.png): the knotted sad
+    // lines on the left; "Level Failed!", Try Again and Home on the right. The close button also goes home.
+    body: `${img('fail-knot', 'side-art')}<div class="side-title">${t('failed')}</div>${REWARD_FAIL ? rewardHtml(REWARD_FAIL) : ''}`,
+    actions: [
+      { label: t('retry'), run: startLevel },
+      { label: t('home'), plain: true, run: goHome },
+    ],
     close: goHome,
+    layout: 'side',
   });
 }
 

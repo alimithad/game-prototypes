@@ -457,6 +457,22 @@ img { -webkit-user-drag: none; pointer-events: none; }
 .panel-body .art { width: 8.2em; }
 .panel-body .art.wide { width: 11.5em; }
 
+/* Level Failed: the picture on the left, the words and the two buttons stacked on the right. */
+.panel.side {
+  display: grid;
+  grid-template-columns: 8.4em 1fr;
+  align-items: center;
+  column-gap: 0.4em;
+  width: 21em;
+  padding: 3em 1.3em 1.6em 1em;
+}
+.panel.side .panel-body { display: contents; }
+.panel.side .side-art { grid-column: 1; grid-row: 1 / span 2; width: 8.4em; }
+.panel.side .side-title { grid-column: 2; grid-row: 1; align-self: end; font-size: 2.05em; line-height: 1.05; font-weight: 700; color: #5a2309; }
+.panel.side .panel-actions { grid-column: 2; grid-row: 2; align-self: start; flex-direction: column; gap: 0.45em; margin-top: 0.7em; }
+.panel.side .panel-actions .btn { width: 9.6em; aspect-ratio: 568 / 200; }
+.panel.side .panel-actions .btn span { font-size: 1.3em; }
+
 /* A cream pill with a small picture and a few words. */
 .banner {
   width: 13.2em;
