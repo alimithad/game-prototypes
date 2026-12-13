@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#fbeedd">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Tangle Flow</title>
+  <meta name="claude:search" content="Tangle Flow is a casual line puzzle game. Tap a ball to send it along its line; the line clears when no other ball stands in its way. Fifty levels drawn as pictures, with boosters, locks and keys, spiky balls, bolts, ice and countdown bombs, in a cream and gold cartoon look. A line untangle puzzle.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <section class="view" id="loading">
+      <img class="logo" src="assets/logo.webp" alt="Tangle Flow">
+      <div class="home-hero">
+        <img class="home-glow" src="assets/home-glow.webp" alt="">
+        <img class="hero" src="assets/butterfly.webp" alt="">
+      </div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <p class="loading-text" data-t="loading">Loading...</p>
+    </section>
+
+    <section class="view" id="home" hidden>
+      <header class="top">
+        <button class="coins" data-do="shop" aria-label="Coins"><b>0</b></button>
+        <button class="gear" data-do="settings" aria-label="Settings"></button>
+      </header>
+      <img class="logo" src="assets/logo.webp" alt="Tangle Flow">
+      <div class="home-hero">
+        <img class="home-glow" src="assets/home-glow.webp" alt="">
+        <img class="hero" src="assets/butterfly.webp" alt="">
+      </div>
+      <div class="menu">
+        <button class="menu-btn" data-do="shop"><img src="assets/cart-3d.webp" alt=""><span data-t="shop.menu">SHOP</span></button>
+        <button class="menu-btn" data-do="gift"><img src="assets/gift-3d.webp" alt=""><span data-t="gift.menu">DAILY GIFT</span></button>
+      </div>
+      <div class="play-wrap">
+        <p class="all-done" id="allDone" data-th="alldone" hidden></p>
+        <div class="level-tab"><span data-t="home.level">LEVEL</span> <b id="homeLevel">1</b></div>
+        <img class="level-cord" src="assets/level-cord.webp" alt="">
+        <button class="play" data-do="play"><span data-t="play">PLAY</span></button>
+      </div>
+    </section>
+
+    <section class="view" id="game" hidden>
+      <header class="top">
+        <button class="coins" data-do="shop" aria-label="Coins"><b>0</b></button>
+        <div class="hearts" id="hearts" aria-label="Lives"></div>
+        <button class="gear" data-do="settings" aria-label="Settings"></button>
+      </header>
+      <div class="rule"><div class="timer" id="timer"><img src="assets/alarm-clock.webp" alt=""><b id="timerText">00:00</b></div><span id="levelTag">Level 1</span></div>
+      <main class="stage">
+        <canvas id="board"></canvas>
+        <img class="ring" id="ring" src="assets/ring.webp" alt="" hidden>
+        <img class="hand" id="hand" src="assets/hand.webp" alt="" hidden>
+        <div class="pinch" id="pinch" hidden>
+          <img class="touch" src="assets/ring.webp" alt="">
+          <img class="touch" src="assets/ring.webp" alt="">
+          <img class="closed" src="assets/pinch-closed.webp" alt="">
+          <img class="open" src="assets/pinch-open.webp" alt="">
+        </div>
+        <p class="tip" id="tip"></p>
+      </main>
+      <footer class="tray" id="boosters">
+        <button class="booster" data-booster="freeze" aria-label="Freeze"><span class="badge"><i>0</i></span></button>
+        <button class="booster" data-booster="scissors" aria-label="Scissors"><span class="badge"><i>0</i></span></button>
+        <button class="booster" data-booster="life" aria-label="Extra Life"><span class="badge"><i>0</i></span></button>
+        <button class="booster" data-booster="ghost" aria-label="Ghost Line"><span class="badge"><i>0</i></span></button>
+      </footer>
+      <div class="fx" id="fx"></div>
+    </section>
+
+    <section class="view" id="shop" hidden>
+      <header class="top">
+        <div class="coins"><b>0</b></div>
+        <h1 class="page-title" data-t="shop.title">Shop</h1>
+        <button class="close static" data-do="closeShop" aria-label="Close"></button>
+      </header>
+      <div class="scroll" id="shopList"></div>
+    </section>
+
+    <section class="view" id="settingsPage" hidden>
+      <div class="page-head">
+        <div class="panel-title static"><span data-t="settings">Settings</span></div>
+        <button class="close" data-do="closeSettings" aria-label="Close"></button>
+      </div>
+      <div class="scroll" id="settingsList"></div>
+    </section>
+
+    <section class="view" id="docPage" hidden>
+      <div class="page-head">
+        <div class="panel-title static"><span id="docTitle"></span></div>
+        <button class="close" data-do="closeDoc" aria-label="Close"></button>
+      </div>
+      <div class="scroll" id="docText"></div>
+    </section>
+
+    <div class="hard-banner" id="hardBanner" hidden><div class="band"><span></span></div></div>
+
+    <div class="new-item" id="newItem" hidden>
+      <img class="ni-title" src="assets/new-item.webp" alt="New Item Unlocked!">
+      <div class="spot ni-spot" id="newItemArt"></div>
+      <div class="ni-text"><span id="newItemText"></span></div>
+      <p class="ni-tap" data-t="tap">Tap to continue</p>
+    </div>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="panel">
+        <img class="gift-top" id="panelTop" src="assets/gift.webp" alt="" hidden>
+        <div class="panel-title" id="panelTitle"></div>
+        <button class="close" id="panelClose" aria-label="Close"></button>
+        <div class="panel-body" id="panelBody"></div>
+        <div class="panel-actions" id="panelActions"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,815 @@
+/* Tangle Flow. Every visible piece is a generated image from assets/ (made in ChatGPT);
+   this file only places and sizes them. Text is set in Fredoka (fonts/, open licence). */
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: block;
+  src: url(fonts/fredoka-latin.woff2) format("woff2");
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #2a1a10;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  font-family: "Fredoka", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 700;
+  color: #6a2a0c;
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+img { -webkit-user-drag: none; pointer-events: none; }
+
+/* 1em is 1/23.4 of the screen width (16px on a 375px phone); everything is sized in em. */
+#app {
+  --width: min(100vw, 56.25vh, 480px);
+  position: relative;
+  width: var(--width);
+  height: 100vh;
+  height: 100dvh;
+  font-size: calc(var(--width) / 23.4);
+  overflow: hidden;
+}
+
+/* One screen at a time: loading, home, game, shop, settings. */
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: url(assets/background-home.jpg) center / cover no-repeat;
+  padding: max(0.7em, env(safe-area-inset-top)) 0 max(0.9em, env(safe-area-inset-bottom));
+}
+.view[hidden] { display: none; }
+#game { background-image: url(assets/background.jpg); }
+
+/* ---- top bar ---------------------------------------------------------------------------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+  padding: 0 1em;
+  height: 3.3em;
+  flex: none;
+}
+
+.coins {
+  width: 6.9em;
+  aspect-ratio: 600 / 189;
+  background: url(assets/coin-pill.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.7em 0 2.2em;
+}
+.coins b { font-size: 1.02em; font-weight: 700; letter-spacing: 0.01em; }
+
+.hearts {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.18em;
+  align-items: center;
+}
+.hearts img { width: 1.75em; height: auto; display: block; }
+/* More than three lives: the hearts overlap; --step (set by main.js) is the distance from one to the next. */
+.hearts.stack { gap: 0; }
+.hearts.stack img + img { margin-left: calc(var(--step, 0.7em) - 1.75em); }
+.hearts img.break { animation: heart-break 0.45s ease-out; }
+@keyframes heart-break {
+  0% { transform: scale(1.5) rotate(-10deg); }
+  45% { transform: scale(0.8) rotate(8deg); }
+  100% { transform: scale(1); }
+}
+
+.gear {
+  width: 3em;
+  aspect-ratio: 1;
+  background: url(assets/gear.webp) center / contain no-repeat;
+}
+.gear:active { transform: scale(0.92); }
+
+.rule {
+  flex: none;
+  position: relative;
+  container-type: inline-size;
+  height: 3em;
+  margin: 0.35em 1.2em 0;
+  background: url(assets/divider.webp) center top / 100% auto no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.rule span { font-size: 0.86em; color: #b0763d; letter-spacing: 0.04em; }
+
+/* The level timer: a capsule threaded on the divider line, over its bead (the line is 46/1200 of the width tall). */
+.timer {
+  position: absolute;
+  left: 50%;
+  top: calc(1.917cqw - 0.84em);
+  transform: translateX(-50%);
+  width: 6.2em;
+  aspect-ratio: 600 / 163;
+  background: url(assets/timer-pill.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 0 0.5em 0 0.3em;
+}
+.timer img { height: 1.3em; width: auto; display: block; }
+.timer b { font-size: 1em; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+/* The last seconds (TIME.warn, 5): red figures and a pulse, no sound (the user, 13 December 2026). */
+.timer.warn b { color: #d8322a; }
+.timer.warn { animation: timer-pulse 1s ease-in-out infinite; }
+/* Freeze holds the timer: the icy capsule and the frozen stopwatch (art/raw/s16-freeze-fx.png). */
+.timer.frozen { background-image: url(assets/timer-pill-frozen.webp); }
+@keyframes timer-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.08); }
+}
+
+
+/* ---- board ------------------------------------------------------------------------------ */
+
+.stage { position: relative; flex: 1; min-height: 0; margin: 0.2em 0.5em; }
+.stage.shake { animation: shake 0.28s linear; }
+@keyframes shake {
+  20% { transform: translateX(-0.3em); }
+  40% { transform: translateX(0.28em); }
+  60% { transform: translateX(-0.2em); }
+  80% { transform: translateX(0.12em); }
+}
+
+/* --tip: the room the tutorial text takes at the bottom of the stage (set by main.js); the board ends above it. */
+#board { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--tip, 0px)); touch-action: none; }
+
+.tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  text-align: center;
+  font-size: 1.7em;
+  font-weight: 700;
+  color: #a4521a;
+  pointer-events: none;
+}
+
+.hand, .ring { position: absolute; left: 0; top: 0; }
+.hand[hidden], .ring[hidden] { display: none; }
+.hand { width: 4.6em; animation: hand-tap 1.1s ease-in-out infinite; transform-origin: 20% 10%; }
+.ring { width: 5em; margin: -2.5em 0 0 -2.5em; animation: ring-out 1.1s ease-out infinite; }
+@keyframes hand-tap {
+  0%, 100% { transform: translate(0.75em, 0.75em); }
+  45%, 60% { transform: translate(0, 0) scale(0.94); }
+}
+@keyframes ring-out {
+  0%, 40% { transform: scale(0.35); opacity: 0; }
+  55% { opacity: 0.95; }
+  100% { transform: scale(1.05); opacity: 0; }
+}
+
+/* ---- boosters on their way: the scissors, the ghost and the hearts are flown over the screen by main.js ---- */
+.fx { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+.fx img { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+
+/* ---- booster tray ----------------------------------------------------------------------- */
+
+.tray {
+  flex: none;
+  align-self: center;
+  width: 94%;
+  aspect-ratio: 1443 / 302;
+  background: url(assets/tray.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 2.4%;
+}
+
+.booster {
+  position: relative;
+  width: 16.6%;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+  transition: transform 0.12s;
+}
+.booster[data-booster="freeze"] { background-image: url(assets/booster-freeze.webp); }
+.booster[data-booster="scissors"] { background-image: url(assets/booster-scissors.webp); }
+.booster[data-booster="life"] { background-image: url(assets/booster-life.webp); }
+.booster[data-booster="ghost"] { background-image: url(assets/booster-ghost.webp); }
+.booster.locked[data-booster="freeze"] { background-image: url(assets/booster-freeze-locked.webp); }
+.booster.locked[data-booster="scissors"] { background-image: url(assets/booster-scissors-locked.webp); }
+.booster.locked[data-booster="life"] { background-image: url(assets/booster-life-locked.webp); }
+.booster.locked[data-booster="ghost"] { background-image: url(assets/booster-ghost-locked.webp); }
+.booster:active { transform: scale(0.93); }
+.booster.armed { animation: armed 0.7s ease-in-out infinite; }
+.booster.nudge { animation: nudge 0.3s linear; }
+@keyframes armed {
+  0%, 100% { transform: translateY(-12%) scale(1.1); }
+  50% { transform: translateY(-18%) scale(1.14); }
+}
+@keyframes nudge {
+  25% { transform: translateX(-6%); }
+  50% { transform: translateX(6%); }
+  75% { transform: translateX(-3%); }
+}
+
+.badge {
+  position: absolute;
+  top: -14%;
+  right: -12%;
+  width: 44%;
+  aspect-ratio: 1;
+  background: url(assets/badge.webp) center / contain no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.badge i { font-style: normal; font-size: 0.9em; font-weight: 700; line-height: 1; }
+.booster.locked .badge { display: none; }
+
+/* One-line texts: they never wrap; main.js shrinks the ones that would not fit in another language. */
+.headline, .banner span, .menu-btn span, .play span, .btn span, .row > span, .page-title, .level-tab { white-space: nowrap; }
+.noads > div { min-width: 0; }
+.noads p { overflow-wrap: anywhere; }
+
+/* ---- hard and super hard levels ------------------------------------------------------------
+   When the level opens a band (a picture) drops across the darkened screen with its words (text),
+   stays a moment and leaves downwards. */
+
+.hard-banner { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; background-color: rgba(0, 0, 0, 0.55); animation: fade-in 0.2s ease-out; cursor: pointer; }
+.hard-banner[hidden] { display: none; }
+.hard-banner .band {
+  width: 100%;
+  aspect-ratio: 1200 / 240;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url(assets/banner-hard.webp) center / 100% 100% no-repeat;
+  animation: band-drop var(--drop, 0.46s) cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.hard-banner.super-hard .band { background-image: url(assets/banner-super-hard.webp); }
+.hard-banner span { font-size: 2em; font-weight: 700; color: #fff4dc; white-space: nowrap; }
+.hard-banner.leaving { background-color: rgba(0, 0, 0, 0); transition: background-color var(--leave, 0.38s) ease-in; }
+.hard-banner.leaving .band { animation: band-leave var(--leave, 0.38s) ease-in both; }
+@keyframes band-drop { from { transform: translateY(-60vh); } }
+@keyframes band-leave { to { transform: translateY(70vh); } }
+
+/* ---- new item ---------------------------------------------------------------------------
+   The level darkens and the new feature is shown: headline picture, the item in a burst of light,
+   one line of words on the cream pill. A tap anywhere goes on. */
+
+.new-item {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1em;
+  padding-bottom: 3em;
+  background-color: rgba(0, 0, 0, 0.9);
+  color: #fdebc8;
+  cursor: pointer;
+  animation: fade-in 0.2s ease-out;
+}
+.new-item[hidden] { display: none; }
+.ni-title { width: 17em; animation: ni-pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.ni-spot { width: 15em; height: 11em; animation: ni-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.12s both; }
+.ni-spot .rays { width: 27em; margin: -13.5em 0 0 -13.5em; opacity: 1; }
+.ni-glow { position: absolute; left: 50%; top: 50%; width: 17em; margin: -8.5em 0 0 -8.5em; opacity: 0.8; }
+.ni-glow img { width: 100%; display: block; }
+.ni-spot .spark { width: 2em; }
+.ni-spot .spark:nth-of-type(2) { left: 6%; top: 10%; right: auto; bottom: auto; }
+.ni-spot .spark:nth-of-type(3) { right: 4%; left: auto; top: 22%; bottom: auto; width: 1.5em; animation-delay: 0.4s; }
+.ni-spot .spark:nth-of-type(4) { left: 3%; right: auto; bottom: 10%; top: auto; width: 1.4em; animation-delay: 0.8s; }
+.ni-spot .spark:nth-of-type(5) { right: 9%; left: auto; bottom: 2%; top: auto; width: 1.7em; animation-delay: 1.2s; }
+.ni-pair, .ni-ball.solo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.ni-pair { display: flex; align-items: center; gap: 1.5em; }
+.ni-tube { position: absolute; left: 20%; top: 50%; width: 60%; height: 1em; margin-top: -0.5em; }
+.ni-ball { position: relative; width: 5.2em; height: 5.2em; flex: none; }
+.ni-ball.solo { width: 6em; height: 6em; }
+.ni-ball img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.ni-ball .ball { width: 100%; }
+.ni-ball .badge { width: 70%; }
+.ni-ball .spike { width: 155%; }
+.ni-ball .bolt { width: 115%; }
+.ni-ball .ice-back { width: 156%; top: 29%; }
+.ni-ball .ice-front { width: 126.5%; top: 88%; }
+.ni-ball .bomb { width: 108%; top: 36.7%; }
+.ni-ball .flame { width: 52%; left: 73%; top: -30%; animation: ni-flame 0.5s ease-in-out infinite; }
+@keyframes ni-flame { 50% { transform: translate(-50%, -50%) scale(1.2); } }
+.ni-ball b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 0.08em; font-size: 4.3em; font-weight: 700; color: #fff; }
+.ni-text { position: relative; z-index: 0; max-width: 17.5em; padding: 0.85em 1.9em; text-align: center; color: #5b2b12; animation: ni-pop 0.4s ease-out 0.25s both; }
+.ni-text::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1.15em solid transparent; border-image: url(assets/pill.webp) 72 fill / 1.15em stretch; }
+.ni-text span { font-size: 1.2em; line-height: 1.2; font-weight: 700; }
+.ni-tap { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font-size: 1.25em; font-weight: 700; animation: ni-tap 1.4s ease-in-out 0.6s infinite both; }
+@keyframes ni-pop { from { transform: scale(0.5); opacity: 0; } }
+@keyframes ni-tap { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+/* ---- finished picture of a level ----------------------------------------------------------
+   On the win panel: the picture made in ChatGPT comes in over light and sparkles. Five ways (v1 to v5);
+   everything here only moves, turns, scales and fades the images. */
+
+.reveal { position: relative; width: 17em; height: 16.6em; margin-top: 0.3em; cursor: pointer; --t0: 0.6s; }
+.reveal > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none; }
+.reveal .rays { width: 24em; opacity: 0; animation: rv-rays 0.6s ease-out var(--t0) both, turn 14s linear infinite; }
+.reveal .flash { width: 16em; opacity: 0; }
+.reveal .sketch { opacity: 0; }
+.reveal .pic { height: 16.2em; width: 17em; object-fit: contain; transform-origin: 50% 92%; }
+.reveal .sweep { width: 2.6em; opacity: 0; }
+.reveal .spark { width: 1.7em; opacity: 0; animation: rv-spark 0.45s ease-out calc(var(--t0) + var(--d)) both, rv-twinkle 1.7s ease-in-out calc(var(--t0) + var(--d) + 0.45s) infinite; }
+.reveal .spark:nth-of-type(5) { --x: -5.6em; --y: -5.4em; --d: 0s; }
+.reveal .spark:nth-of-type(6) { --x: 5.8em; --y: -3.6em; --d: 0.09s; width: 1.3em; }
+.reveal .spark:nth-of-type(7) { --x: -6em; --y: 3em; --d: 0.18s; width: 1.2em; }
+.reveal .spark:nth-of-type(8) { --x: 5.4em; --y: 4.8em; --d: 0.27s; }
+.reveal .spark:nth-of-type(9) { --x: 1em; --y: -7.9em; --d: 0.36s; width: 1.1em; }
+@keyframes rv-rays { from { opacity: 0; scale: 0.4; } to { opacity: 0.85; scale: 1; } }
+@keyframes rv-spark { 0% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; } 60% { transform: translate(var(--x), var(--y)) scale(1.3); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; } }
+@keyframes rv-twinkle { 0%, 100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; } 50% { transform: translate(var(--x), var(--y)) scale(0.55); opacity: 0.55; } }
+@keyframes rv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
+@keyframes rv-flash { 0% { transform: scale(0.3); opacity: 0; } 30% { opacity: 0.95; } 100% { transform: scale(2); opacity: 0; } }
+
+/* 1. Pop: springs up from nothing with a little twist. */
+.reveal.v1 .pic { animation: rv1 0.75s cubic-bezier(0.2, 0.9, 0.3, 1) 0.1s both, rv-float 3s ease-in-out 0.9s infinite; }
+@keyframes rv1 { 0% { transform: scale(0) rotate(-14deg); } 55% { transform: scale(1.14) rotate(5deg); } 75% { transform: scale(0.95) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
+
+/* 2. Drop: falls in from above, squashes on landing and bounces once. */
+.reveal.v2 { --t0: 0.55s; }
+.reveal.v2 .pic { animation: rv2 0.95s linear both, rv-float 3s ease-in-out 1s infinite; }
+.reveal.v2 .flash { animation: rv-flash 0.5s ease-out 0.42s both; }
+@keyframes rv2 {
+  0% { transform: translateY(-150%) scale(0.92, 1.1); opacity: 0; animation-timing-function: ease-in; }
+  12% { opacity: 1; }
+  46% { transform: translateY(0) scale(1.18, 0.78); opacity: 1; animation-timing-function: ease-out; }
+  64% { transform: translateY(-15%) scale(0.95, 1.06); animation-timing-function: ease-in; }
+  82% { transform: translateY(0) scale(1.07, 0.93); animation-timing-function: ease-out; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* 3. Flip: spins around its own axis like a coin while it grows. */
+.reveal.v3 { --t0: 0.85s; }
+.reveal.v3 .pic { transform-origin: 50% 50%; animation: rv3 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both, rv-float 3s ease-in-out 1.15s infinite; }
+@keyframes rv3 { 0% { transform: perspective(40em) rotateY(-540deg) scale(0.2); opacity: 0; } 15% { opacity: 1; } 80% { transform: perspective(40em) rotateY(0) scale(1.1); } 100% { transform: perspective(40em) rotateY(0) scale(1); opacity: 1; } }
+
+/* 4. Drawing to picture: the level's own lines come back one by one (main.js), stand for a moment,
+   then a flash goes off and the drawing turns into the finished picture at the same size and place. */
+.reveal.v4 { --t0: 1.75s; }
+.reveal.v4 .sketch { transform-origin: 50% 50%; animation: rv4-sketch 1.6s ease both; }
+.reveal.v4 .flash { animation: rv-flash 0.7s ease-out 1s both; }
+.reveal.v4 .pic { opacity: 0; transform-origin: 50% 50%; animation: rv4-pic 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) 1.08s both, rv-float 3s ease-in-out 1.9s infinite; }
+@keyframes rv4-sketch { 0% { opacity: 0; transform: scale(0.9); } 8%, 66% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
+@keyframes rv4-pic { 0% { opacity: 0; transform: scale(0.94); } 55% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+
+/* 5. Rise and shine: floats up softly while the light opens behind it; a star sweeps across. */
+.reveal.v5 { --t0: 0.9s; }
+.reveal.v5 .pic { animation: rv5 0.9s cubic-bezier(0.15, 0.8, 0.25, 1) both, rv-float 3s ease-in-out 1s infinite; }
+.reveal.v5 .rays { animation: rv-rays 0.9s ease-out 0.1s both, turn 14s linear infinite; }
+.reveal.v5 .sweep { animation: rv-sweep 0.85s ease-in-out 0.75s both; }
+@keyframes rv5 { 0% { transform: translateY(45%) scale(0.9); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes rv-sweep { 0% { transform: translate(-4.5em, 5em) scale(0.4) rotate(0); opacity: 0; } 20%, 80% { opacity: 1; } 100% { transform: translate(4.5em, -5.5em) scale(1.3) rotate(180deg); opacity: 0; } }
+
+/* ---- panels ----------------------------------------------------------------------------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.9);
+  animation: fade-in 0.18s ease-out;
+}
+.overlay[hidden] { display: none; }
+@keyframes fade-in { from { opacity: 0; } }
+
+.panel {
+  position: relative;
+  z-index: 0;
+  width: 19.4em;
+  padding: 3.3em 1.5em 1.8em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: panel-in 0.26s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 3.3em solid transparent;
+  border-image: url(assets/panel.webp) 105 fill / 3.3em stretch;
+}
+@keyframes panel-in { from { transform: scale(0.8); opacity: 0; } }
+
+.panel-title {
+  position: absolute;
+  top: -1.75em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14.4em;
+  aspect-ratio: 987 / 248;
+  background: url(assets/title-tab.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.panel-title span { font-size: 1.5em; font-weight: 700; white-space: nowrap; }
+.panel-title.long span { font-size: 1.22em; }
+
+.close {
+  position: absolute;
+  top: -0.9em;
+  right: -0.85em;
+  width: 2.7em;
+  aspect-ratio: 174 / 180;
+  background: url(assets/close.webp) center / contain no-repeat;
+}
+.close:active { transform: scale(0.9); }
+
+.panel-body { display: flex; flex-direction: column; align-items: center; gap: 0.55em; width: 100%; }
+.panel-body p { font-size: 1.22em; line-height: 1.25; font-weight: 700; }
+.panel-body .label { font-size: 1.15em; font-weight: 700; margin-top: 0.2em; }
+.panel-body .headline { font-size: 1.75em; font-weight: 700; font-style: italic; }
+.panel-body .art { width: 8.2em; }
+.panel-body .art.wide { width: 11.5em; }
+
+/* A cream pill with a small picture and a few words. */
+.banner {
+  width: 13.2em;
+  aspect-ratio: 803 / 188;
+  background: url(assets/pill.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+.banner img { height: 2.05em; width: auto; }
+.banner span { font-size: 1.45em; font-weight: 700; }
+.banner.big { width: 15.6em; }
+.banner.big span { font-style: italic; }
+/* The fail panel: full lives and the extra seconds side by side. */
+.banner.refill { gap: 0.35em; }
+.banner.refill span { font-size: 1.2em; font-style: normal; }
+.banner.refill span + img { margin-left: 0.7em; }
+.banner.refill img { height: 1.8em; }
+
+/* Coins on a plate with the amount over them. */
+.reward { position: relative; width: 9.8em; margin-bottom: 0.5em; }
+.reward img { width: 100%; display: block; }
+.reward.small { width: 5.2em; margin-bottom: 0.2em; }
+.reward.small b { font-size: 1.35em; }
+.panel-body .label.small { font-size: 0.95em; margin-top: 0; }
+.reward b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  font-size: 2.2em;
+  font-weight: 700;
+  color: #fff;
+  -webkit-text-stroke: 0.18em #6a2a0c;
+  paint-order: stroke fill;
+}
+
+/* A booster picture in front of rays, with sparkles. */
+.spot { position: relative; width: 11em; height: 8.6em; }
+.spot .rays { position: absolute; left: 50%; top: 50%; width: 14em; margin: -7em 0 0 -7em; opacity: 0.75; animation: turn 14s linear infinite; }
+.spot .big { position: absolute; left: 50%; top: 50%; width: 6.6em; margin: -3.2em 0 0 -3.3em; }
+.spot .spark { position: absolute; width: 1.2em; animation: twinkle 1.6s ease-in-out infinite; }
+.spot .spark:nth-of-type(3) { left: 4%; top: 12%; }
+.spot .spark:nth-of-type(4) { right: 2%; top: 34%; width: 0.9em; animation-delay: 0.4s; }
+.spot .spark:nth-of-type(5) { left: 2%; bottom: 14%; width: 0.9em; animation-delay: 0.8s; }
+.spot .spark:nth-of-type(6) { right: 8%; bottom: 8%; width: 0.8em; animation-delay: 1.2s; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes twinkle { 50% { transform: scale(0.55); opacity: 0.5; } }
+
+.panel-actions { display: flex; gap: 0.6em; justify-content: center; align-items: center; width: 100%; margin-top: 1em; }
+
+.btn {
+  width: 13.4em;
+  aspect-ratio: 980 / 242;
+  background: url(assets/button-green.webp) center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-shadow: 0 0.07em 0 #2f7a05, 0 0 0.25em rgba(40, 110, 0, 0.55);
+  line-height: 1;
+}
+.btn span { font-size: 1.7em; font-weight: 700; display: flex; align-items: center; gap: 0.25em; }
+.btn span img { height: 0.95em; }
+.btn small { font-size: 1.1em; font-weight: 700; display: flex; align-items: center; gap: 0.25em; margin-top: 0.1em; }
+.btn small img { height: 1em; }
+.btn:active { transform: scale(0.95); }
+.btn:disabled { opacity: 0.5; }
+.btn.plain {
+  background-image: url(assets/button-cream.webp);
+  aspect-ratio: 568 / 192;
+  color: #6a2a0c;
+  text-shadow: none;
+}
+.panel-actions.two .btn { width: 8.6em; aspect-ratio: 568 / 220; }
+.panel-actions.two .btn span { font-size: 1.25em; }
+
+.btn.red {
+  background-image: url(assets/button-red.webp);
+  text-shadow: 0 0.07em 0 #a3261a, 0 0 0.25em rgba(150, 30, 10, 0.5);
+}
+.stroke, .bundle-art b {
+  color: #fff;
+  font-weight: 700;
+  -webkit-text-stroke: 0.2em #6a2a0c;
+  paint-order: stroke fill;
+}
+.coins.bump { animation: bump 0.4s ease-out; }
+@keyframes bump { 40% { transform: scale(1.18); } }
+
+/* ---- loading and home --------------------------------------------------------------------- */
+
+#loading, #home { align-items: center; }
+.logo { width: 82%; margin-top: 4.2em; flex: none; }
+#home .logo { margin-top: 1em; }
+.hero { width: 62%; margin-top: 3em; flex: none; }
+#home .hero { margin-top: 2em; }
+
+.bar {
+  position: relative;
+  flex: none;
+  width: 15.4em;
+  aspect-ratio: 475 / 73;
+  margin-top: auto;
+  background: url(assets/bar-frame.webp) center / 100% 100% no-repeat;
+}
+.bar-fill { position: absolute; left: 0.42em; top: 0.4em; bottom: 0.44em; width: 0; overflow: hidden; border-radius: 1em; transition: width 0.25s; }
+.bar-fill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14.56em;
+  background: url(assets/bar-fill.webp) center / 100% 100% no-repeat;
+}
+.loading-text { font-size: 1.35em; font-weight: 700; margin: 0.7em 0 5.5em; color: #7a3a10; }
+
+.play-wrap { margin-top: auto; width: 15.6em; display: flex; flex-direction: column; align-items: center; flex: none; }
+.level-tab {
+  position: relative;
+  z-index: 1;
+  width: 8em;
+  aspect-ratio: 341 / 137;
+  margin-bottom: -1.1em;
+  background: url(assets/level-tab.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.level-tab b { font-size: 1.45em; font-style: italic; color: #e07a10; }
+.play {
+  width: 100%;
+  aspect-ratio: 760 / 241;
+  background: url(assets/play-button.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play span {
+  font-size: 2.9em;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: #fff;
+  text-shadow: 0 0.06em 0 #3d7d06, 0 0 0.3em rgba(40, 110, 0, 0.5);
+}
+.play:active, .menu-btn:active { transform: scale(0.96); }
+.menu { display: flex; gap: 1em; margin: 1.6em 0 2.4em; flex: none; }
+.menu-btn {
+  width: 9.4em;
+  aspect-ratio: 566 / 149;
+  background: url(assets/menu-button.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+.menu-btn img { height: 1.45em; }
+.menu-btn span { font-size: 0.98em; font-weight: 700; letter-spacing: 0.02em; }
+
+/* The home screen the user chose on 13 December 2026 (ChatGPT's "Butterfly Reveal"): the butterfly over a
+   lavender glow, SHOP and DAILY GIFT under it, then LEVEL and a violet PLAY. Pieces: art/raw/s17-*.png. */
+/* The loading screen, the shop, the settings page and the small print share it (the user, 13 December 2026). */
+#loading, #home, #shop, #settingsPage, #docPage { background-image: url(assets/background-home-b.jpg); }
+#home .logo { width: 78%; margin-top: 0.6em; }
+.home-hero { position: relative; width: 92%; margin-top: auto; flex: none; display: flex; justify-content: center; }
+.home-glow { position: absolute; left: 50%; top: 50%; width: 120%; transform: translate(-50%, -50%); opacity: 0.55; pointer-events: none; }
+.home-hero .hero { position: relative; width: 88%; margin: 0; }
+/* The loading screen shows the same butterfly (the user, 13 December 2026), a little lower than the logo. */
+#loading .home-hero { margin-top: 2.6em; }
+#home .menu { width: 92%; justify-content: space-between; margin: 0.6em 0 0; }
+#home .menu-btn { width: 9.6em; aspect-ratio: 348 / 129; background-image: url(assets/side-button.webp); gap: 0.4em; }
+#home .menu-btn img { height: 1.75em; }
+#home .play-wrap { margin-top: auto; margin-bottom: 1.6em; width: 16em; }
+/* LEVEL and a bigger number over a violet candy cord with two gold balls (the user chose ChatGPT's 2nd idea). */
+#home .level-tab { width: auto; aspect-ratio: auto; background: none; margin-bottom: 0; font-size: 1.6em; color: #6a2a0c; align-items: baseline; gap: 0.3em; }
+#home .level-tab b { font-size: 1.5em; font-style: normal; color: #6a2a0c; }
+.level-cord { width: 10.5em; margin: -0.15em 0 0.55em; flex: none; display: block; }
+/* After the last level: a short note in place of the level number. */
+#home .level-tab[hidden], #home .level-cord[hidden] { display: none; }
+.all-done { margin: 0 0 0.8em; font-size: 1.05em; font-weight: 700; line-height: 1.3; text-align: center; color: #6a2a0c; }
+.all-done.bump { animation: bump 0.35s ease-out; }
+#home .play { aspect-ratio: 553 / 186; background-image: url(assets/play-violet.webp); }
+#home .play span { color: #fff8ec; text-shadow: 0 0.06em 0 #5b1fa0, 0 0 0.3em rgba(80, 20, 140, 0.5); }
+
+/* ---- shop and settings pages --------------------------------------------------------------- */
+
+.page-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 2.1em; font-weight: 700; font-style: italic; }
+.close.static { position: static; width: 2.9em; }
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 1.2em 0.9em 2em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.scroll > * { flex: none; }
+
+/* A cream card with a thin gold rim, stretched as a frame. */
+.card, .day { position: relative; z-index: 0; }
+.card { padding: 0.9em 1em; }
+.card::before, .day::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1.3em solid transparent;
+  border-image: url(assets/card-cream.webp) 80 fill / 1.3em stretch;
+}
+.card.purple::before, .day.wide::before { border-image-source: url(assets/card-purple.webp); }
+.day.now::before { border-image-source: url(assets/card-green.webp); }
+
+.bundle { display: grid; grid-template-columns: 36% 1fr; column-gap: 0.7em; align-items: center; }
+.bundle.purple { margin-top: 0.7em; }
+.best-ribbon { position: absolute; left: 0.8em; top: -1.15em; width: 8.8em; }
+.bundle-art { position: relative; text-align: center; }
+.bundle-art img { width: 100%; display: block; }
+.bundle-art b { position: absolute; left: 0; right: 0; bottom: -0.3em; font-size: 1.35em; }
+.bundle h3 { font-size: 1.1em; font-weight: 700; margin-top: 0.55em; }
+.bundle.purple h3 { font-size: 1.5em; font-style: italic; margin: 0; }
+.bundle-side { display: flex; flex-direction: column; align-items: center; gap: 0.5em; }
+.minis { display: flex; gap: 0.4em; justify-content: center; align-items: flex-end; }
+.mini { display: flex; flex-direction: column; align-items: center; width: 2.45em; }
+.mini img { width: 100%; }
+.mini b { font-size: 0.85em; font-weight: 700; }
+.mini.wide { width: 3.5em; margin-right: 0.3em; }
+.btn.price { width: 9.6em; }
+.btn.price span { font-size: 1.3em; }
+
+.noads { display: grid; grid-template-columns: 22% 1fr auto; column-gap: 0.7em; align-items: center; }
+.noads img { width: 100%; }
+.noads h3 { font-size: 1.3em; font-weight: 700; font-style: italic; }
+.noads p { font-size: 0.82em; font-weight: 700; line-height: 1.2; }
+.noads .btn.price { width: 6.6em; }
+.noads .btn.price span { font-size: 1.05em; }
+
+.section { height: 2.6em; background: url(assets/divider.webp) center / 100% auto no-repeat; display: flex; justify-content: center; align-items: center; }
+.section span {
+  width: 8.6em;
+  aspect-ratio: 320 / 119;
+  background: url(assets/tab-cream.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55em; }
+.pack { display: flex; flex-direction: column; align-items: center; gap: 0.25em; padding: 0.9em 0.3em 0.75em; }
+.pack img { width: 82%; height: 3.3em; object-fit: contain; }
+.pack b { font-size: 1.05em; font-weight: 700; }
+.pack .btn.price { width: 5.9em; }
+.pack .btn.price span { font-size: 0.92em; }
+
+.page-head { position: relative; display: flex; justify-content: center; align-items: center; height: 4.4em; margin-top: 2em; flex: none; }
+.panel-title.static { position: static; transform: none; }
+.page-head .close { top: 50%; right: 1em; margin-top: -1.45em; width: 2.9em; }
+
+.doc { display: flex; flex-direction: column; gap: 0.7em; padding: 1.4em 1.5em; width: 100%; }
+.doc p { font-size: 1.15em; line-height: 1.3; font-weight: 600; }
+.rows { display: flex; flex-direction: column; padding: 0.5em 1.1em; width: 100%; }
+.row { display: flex; align-items: center; gap: 0.8em; height: 3.1em; width: 100%; text-align: left; }
+.row .ico { width: 1.7em; height: 1.7em; object-fit: contain; }
+.row span { flex: 1; font-size: 1.15em; font-weight: 700; }
+.row em { font-style: normal; font-size: 1.05em; font-weight: 700; }
+.row .chev { height: 0.95em; }
+.toggle { width: 3.3em; aspect-ratio: 220 / 120; background: url(assets/toggle-off.webp) center / contain no-repeat; }
+.toggle.on { background-image: url(assets/toggle-on.webp); }
+.panel-body .rows { padding: 0.3em 0.8em; }
+.panel-body .row { height: 2.75em; }
+
+/* Eight rows show, as before; a longer list scrolls inside the same space. */
+/* Its scrollbar stands in the panel's margin, right of the rows: the track picture and a knob that main.js moves. */
+.lang-box { position: relative; width: 100%; }
+.lang-bar { position: absolute; top: 0.45em; bottom: 0.45em; right: -1em; width: 1.5em; touch-action: none; cursor: pointer; }
+.lang-bar[hidden] { display: none; }
+.scroll-track { position: absolute; top: 0; left: 50%; height: 100%; transform: translateX(-50%); }
+.scroll-knob { position: absolute; top: calc(var(--at, 0) * (100% - 1.3em)); left: 50%; width: 1.3em; height: 1.3em; margin-left: -0.65em; }
+.langs { width: 100%; display: flex; flex-direction: column; max-height: 20.7em; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; }
+.langs::-webkit-scrollbar { display: none; }
+.lang { flex: none; display: flex; align-items: center; justify-content: space-between; height: 2.25em; padding: 0 0.5em; font-size: 1.15em; font-weight: 700; text-align: left; }
+.lang img { height: 1.5em; }
+
+/* ---- daily gift ---------------------------------------------------------------------------- */
+
+.gift-top { position: absolute; left: 50%; top: -6.3em; width: 5.6em; margin-left: -2.8em; }
+.gift-top[hidden] { display: none; }
+.panel-title.ribbon { top: -2.3em; width: 15.4em; aspect-ratio: 760 / 185; background-image: url(assets/ribbon.webp); color: #fff; }
+.panel-title.ribbon span { font-size: 1.75em; font-style: italic; margin-top: -0.3em; text-shadow: 0 0.06em 0 #a01245, 0 0 0.25em rgba(120, 10, 50, 0.5); }
+.days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15em 0.45em; width: 100%; margin-top: 0.9em; }
+.day { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 5.4em; padding-bottom: 0.4em; }
+.day .pic { height: 2.7em; width: auto; max-width: 82%; object-fit: contain; }
+.day b { font-size: 1em; font-weight: 700; }
+.day-tab {
+  position: absolute;
+  top: -0.85em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.5em;
+  aspect-ratio: 320 / 119;
+  background: url(assets/tab-cream.webp) center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.day.now .day-tab { background-image: url(assets/tab-green.webp); color: #fff; }
+.day .tick { position: absolute; right: -0.25em; top: 0.5em; width: 1.5em; }
+.day.wide { grid-column: 1 / -1; height: 4.7em; flex-direction: row; justify-content: center; gap: 0.6em; padding: 0; align-items: center; }
+.day.wide .pic { height: 4.4em; }
+.day.wide .day-tab { background-image: url(assets/tab-yellow.webp); left: 0.9em; top: 50%; transform: translateY(-50%); width: 4.8em; font-size: 0.95em; font-style: italic; }
+.panel-actions.small .btn span { font-size: 1.05em; }
+
+/* ---- fine tuning ---------------------------------------------------------------------------- */
+
+.bundle.purple { grid-template-columns: 29% 1fr; }
+.bundle.purple h3 { font-size: 1.3em; white-space: nowrap; }
+.bundle.purple .minis { gap: 0.22em; }
+.bundle.purple .mini { width: 2em; }
+.bundle.purple .mini.wide { width: 2.9em; margin-right: 0.15em; }
+.bundle.purple .mini b { font-size: 0.76em; }
+.bundle h3 { font-size: 1em; white-space: nowrap; text-align: center; }
+.noads h3 { font-size: 1.15em; white-space: nowrap; }
+.coins.long b { font-size: 0.86em; }
+.play span { padding-top: 0.22em; }
+.panel-body .art.small { width: 6.4em; }
+
+/* ---- hard and super hard levels ------------------------------------------------------------ */
+
+.rule { position: relative; }
+/* Zoom tutorial: the pinching hand. Its origin is the point the pinch is made on; main.js moves the parts. */
+.pinch { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }
+.pinch[hidden] { display: none; }
+.pinch img { position: absolute; left: 0; top: 0; }
+.pinch .open { width: 7em; left: -0.84em; top: -2.52em; }
+.pinch .closed { width: 6.1em; left: 0.06em; top: -1.6em; }
+.pinch .touch { width: 3.6em; margin: -1.8em 0 0 -1.8em; opacity: 0.9; }
+
+.tip { font-size: 1.45em; line-height: 1.15; padding: 0 1.2em; bottom: 4%; }
+
+/* ---- haptics (iPhone): an invisible label with a hidden switch over every button; see src/haptics.js ---- */
+.haptic { position: absolute; inset: 0; z-index: 9; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.haptic input, .haptic-tick input { position: absolute; width: 1px; height: 1px; margin: 0; visibility: hidden; }
+.haptic-tick { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; pointer-events: none; opacity: 0; }
+.haptics-off .haptic { display: none; }
