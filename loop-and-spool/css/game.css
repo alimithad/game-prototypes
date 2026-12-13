@@ -1,0 +1,146 @@
+/* Loop & Spool. Layout and motion only: every visible piece is an image of the art set. */
+/* Fredoka (D095), carried in the game: SIL Open Font License 1.1, text in fonts/OFL.txt.
+   A variable font, weights 300 to 700, in the two files and ranges Google Fonts serves.
+   main.js loads both before the first screen is drawn, so no text changes after it shows. */
+@font-face {
+  font-family: 'Fredoka'; font-style: normal; font-weight: 300 700; font-display: block;
+  src: url(../fonts/Fredoka-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fredoka'; font-style: normal; font-weight: 300 700; font-display: block;
+  src: url(../fonts/Fredoka-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #2b1d2e; overscroll-behavior: none; }
+body {
+  position: fixed; inset: 0;
+  font-family: Fredoka, ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 700; /* the heaviest Fredoka has */
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#app { position: absolute; inset: 0; overflow: hidden; }
+/* The stage is laid out in 402 design units and scaled to the screen by main.js. */
+#stage { position: absolute; left: 0; top: 0; width: 402px; transform-origin: 0 0; overflow: hidden; }
+.screen { position: absolute; inset: 0; overflow: hidden; }
+.screen.hidden { display: none; }
+/* The opening screen (splash.js): parts of the loading bar are shown through boxes that cut them. */
+.splash-inner { position: absolute; inset: 0; }
+.splash-clip { position: absolute; overflow: hidden; }
+.bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.spr { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; }
+.txt { position: absolute; white-space: nowrap; line-height: 1; text-align: center; }
+.tap { cursor: pointer; }
+/* Haptics on an iPhone (D100, haptics.js): an invisible label over every element that takes
+   taps, with a hidden switch inside. A tap toggles the switch, and Safari answers that with
+   its own haptic. While haptics are off the labels are out of the way. */
+.haptic { position: absolute; inset: 0; z-index: 9; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.haptic input, .haptic-tick input { position: absolute; width: 1px; height: 1px; margin: 0; visibility: hidden; }
+.haptic-tick { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; pointer-events: none; opacity: 0; }
+.haptics-off .haptic { display: none; }
+.tap:active { filter: brightness(.92); transform: scale(.96); }
+.center-x { left: 50%; transform: translateX(-50%); }
+canvas.layer { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* ---- text ---- */
+.t-dark { color: #5b3413; }
+.t-plum { color: #6a2a9a; }
+.t-light { color: #fff8ea; text-shadow: 0 1.5px 0 rgba(40, 20, 5, .55), 0 0 3px rgba(40, 20, 5, .35); }
+/* The large title of the "New Item Unlocked!" screen: light, with a dark brown outline and a drop. */
+.t-new { color: #fff8ea; -webkit-text-stroke: 7px #5b3413; paint-order: stroke fill; text-shadow: 0 5px 0 rgba(40, 20, 5, .55); line-height: 1.02; }
+.game-tip { text-align: center; line-height: 1.22; }
+.t-btn { color: #fffbe9; text-shadow: 0 2px 0 rgba(20, 70, 0, .55), 0 0 4px rgba(20, 70, 0, .35); }
+.t-btn-red { color: #fffbe9; text-shadow: 0 2px 0 rgba(110, 0, 10, .55), 0 0 4px rgba(110, 0, 10, .35); }
+.t-title { color: #fff8ea; text-shadow: 0 2px 0 rgba(60, 20, 90, .6), 0 0 5px rgba(60, 20, 90, .4); }
+.t-btn-gold { color: #fffbe9; text-shadow: 0 2px 0 rgba(140, 70, 0, .6), 0 0 4px rgba(140, 70, 0, .4); }
+/* The count on the large heart of the lives page: cream with a dark red rim. */
+.t-heart { color: #fff6e4; text-shadow: 0 3px 0 #7c1412, 2px 0 0 #7c1412, -2px 0 0 #7c1412, 0 -2px 0 #7c1412, 1.6px 1.6px 0 #7c1412, -1.6px 1.6px 0 #7c1412, 1.6px -1.6px 0 #7c1412, -1.6px -1.6px 0 #7c1412, 0 5px 3px rgba(60, 0, 0, .35); }
+.t-num { font-variant-numeric: tabular-nums; }
+
+/* ---- game screen ---- */
+.topbar { position: absolute; left: 0; right: 0; top: 0; height: 56px; }
+.board { position: absolute; left: 0; right: 0; pointer-events: none; }
+.board .spool { pointer-events: auto; }
+.spool { position: absolute; }
+.spool .lift { position: absolute; inset: 0; transition: transform .2s cubic-bezier(.3, 1.5, .5, 1); }
+.spool.selected .lift { transform: translateY(-9%); }
+.spool .glow { opacity: 0; transition: opacity .15s; pointer-events: none; }
+.spool.selected .glow { opacity: 1; }
+.spool .cap { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; pointer-events: none; }
+.spool .cap > div { position: absolute; left: 0; top: 0; background-size: 100% 100%; }
+.spool .hit { position: absolute; left: -12%; right: -12%; top: -6%; bottom: -6%; }
+.spool.dimmed { filter: brightness(.45) saturate(.8); }
+.yarn { transform-origin: 50% 60%; }
+/* A wrapped band (Mystery Yarn), a little darker so it stands apart from the flanges and the ground (D120). */
+.yarn.wrapped { filter: brightness(.9) saturate(1.1); }
+.slot { position: absolute; pointer-events: none; }
+.patch.next { animation: patch-blink 1s ease-in-out infinite; }
+@keyframes patch-blink { 0%, 100% { filter: none; } 50% { filter: brightness(1.35); } }
+.shake { animation: shake .25s linear; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 16% { transform: translateX(-5%); } 33% { transform: translateX(5%); } 50% { transform: translateX(-5%); } 66% { transform: translateX(5%); } 83% { transform: translateX(-4%); } }
+.pulse { animation: pulse .5s ease-in-out; }
+/* D123: what stops a move shows itself. */
+.knot-twitch { animation: knot-twitch .42s ease-in-out; transform-origin: 50% 30%; }
+@keyframes knot-twitch { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-9deg) scale(1.08); } 45% { transform: rotate(8deg) scale(1.05); } 70% { transform: rotate(-5deg) scale(1.02); } }
+.lock-flash { animation: lock-flash .56s ease-in-out; }
+@keyframes lock-flash { 0%, 50%, 100% { filter: none; } 25%, 75% { filter: brightness(1.45) saturate(1.35) drop-shadow(0 0 6px rgba(255, 255, 255, .7)); } }
+.patch.next.flash { animation: patch-flash .28s ease-in-out 2; }
+@keyframes patch-flash { 0%, 100% { filter: none; transform: scale(1); } 50% { filter: brightness(1.9) saturate(1.2) drop-shadow(0 0 5px rgba(255, 255, 255, .9)); transform: scale(1.18); } }
+@keyframes pulse { 0%, 50%, 100% { transform: scale(1); } 25%, 75% { transform: scale(1.12); } }
+
+.boosters { position: absolute; left: 0; right: 0; height: 80px; }
+.booster { position: absolute; width: 72px; height: 72px; }
+.booster .plate, .booster .plate-off { left: 0; top: 0; }
+.booster .plate-off { opacity: 0; }
+.booster.off .plate-off { opacity: 1; }
+.booster.off .plate { opacity: 0; }
+.booster.off .icon { filter: saturate(.55) brightness(.92); }
+/* A booster that is not open yet (D114): its plate dark, its icon pale. */
+.booster.locked .icon { filter: grayscale(1) brightness(1.05); opacity: .45; }
+.booster.picked { z-index: 30; }
+.badge-n { font-size: 15px; color: #fff; text-shadow: 0 1px 0 rgba(90, 0, 0, .6); }
+
+.dim { position: absolute; inset: 0; background: rgba(24, 12, 30, .78); opacity: 0; transition: opacity .18s; }
+.dim.on { opacity: 1; }
+.overlay { position: absolute; inset: 0; }
+.overlay.hidden { display: none; }
+
+/* ---- windows ---- */
+.popup { position: absolute; left: 50%; top: 50%; }
+.popup .content { position: relative; }
+.row { position: relative; display: flex; align-items: center; justify-content: center; }
+.btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; background-size: 100% 100%; flex: none; }
+.btn .txt, .btn .spr { position: relative; }
+/* A button that has nothing to give right now (the lives page while the lives are full). */
+.btn.off { filter: saturate(.35) opacity(.55); pointer-events: none; }
+/* Play when every level is won: pale, but it still answers a tap with a bubble. */
+.spent { filter: saturate(.3) brightness(.95) opacity(.6); }
+.rel { position: relative !important; flex: none; }
+.col { display: flex; flex-direction: column; align-items: center; }
+
+/* ---- Home and Album (D101) ---- */
+/* A level's model before the level is won: without its colours. It takes them over a moment. */
+.model { transition: filter .6s ease-out; }
+.model.uncoloured { filter: grayscale(1) brightness(1.08) contrast(.9); }
+/* A level the player has not reached yet. */
+.card.locked { filter: saturate(.4) opacity(.5); }
+/* A page of the album turns over the spine: a leaf with a page on each of its faces. */
+/* A page is turned by dragging it (album.js, D113): the browser keeps its hands off every
+   move on the book (the album does not scroll), so Safari does not take a pull away. */
+.book-stand { perspective: 1300px; touch-action: none; }
+.leaf { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+.leaf .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+/* ---- lists ---- */
+.scroll { position: absolute; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
+.scroll::-webkit-scrollbar { display: none; }
+.nav { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; }
+
+/* ---- texts in other languages (D102) ---- */
+/* A text written on two lines in strings.js. */
+.txt.lines { white-space: pre; line-height: 1.18; }
+/* A text that may run onto a second line: a longer line of advice, the small print. */
+.txt.wrap, .txt.para { white-space: normal; line-height: 1.28; text-wrap: balance; }
