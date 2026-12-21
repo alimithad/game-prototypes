@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game prototypes · Tangle Flow and Loop &amp; Spool</title>
+<meta name="description" content="Two HTML puzzle game prototypes, 50 levels each: Tangle Flow, a line puzzle, and Loop &amp; Spool, a yarn sort puzzle. Best played on a phone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Game prototypes · Tangle Flow and Loop &amp; Spool">
+<meta property="og:description" content="Two HTML puzzle game prototypes, 50 levels each. Best played on a phone.">
+<meta property="og:url" content="https://alimithad.github.io/game-prototypes/">
+<meta property="og:image" content="https://alimithad.github.io/game-prototypes/site/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="site/favicon.png">
+<style>
+  @font-face { font-family: "Fredoka"; font-weight: 300 700; font-display: swap; src: url(tangle-flow/fonts/fredoka-latin.woff2) format("woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; background: #2b1d2e; color: #4a2410; font-family: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  header { text-align: center; color: #fff4e6; padding: 36px 20px 8px; }
+  header h1 { font-size: 30px; font-weight: 700; }
+  header p { margin-top: 6px; font-size: 16px; opacity: 0.8; }
+  main { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; padding: 24px 16px 40px; }
+  .card { width: 380px; max-width: 100%; border-radius: 28px; overflow: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; align-items: center; padding: 22px 22px 24px; background-size: cover; background-position: center; }
+  .tf { background-image: url(tangle-flow/assets/background-home-b.jpg); }
+  .ls { background-image: url(loop-and-spool/assets/chatgpt/parts/bg_home.webp); }
+  .logo { width: 82%; }
+  .hero-wrap { position: relative; width: 100%; height: 230px; display: flex; align-items: center; justify-content: center; }
+  .hero-wrap .glow { position: absolute; width: 115%; opacity: 0.55; }
+  .hero-wrap .hero { position: relative; max-width: 86%; max-height: 230px; }
+  .blurb { text-align: center; font-size: 16px; font-weight: 600; line-height: 1.35; margin: 6px 4px 14px; }
+  .ls .blurb { color: #164a5a; }
+  .play { position: relative; display: block; width: 230px; aspect-ratio: 553 / 186; background: url(tangle-flow/assets/play-violet.webp) center / 100% 100% no-repeat; text-decoration: none; }
+  .ls .play { aspect-ratio: 3 / 1; background: url(loop-and-spool/assets/chatgpt/parts/btn_play.webp) center / contain no-repeat; }
+  .play span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; font-style: italic; color: #fff8ec; text-shadow: 0 2px 0 rgba(60, 20, 90, 0.6); }
+  .ls .play span { padding-left: 22%; font-style: normal; text-shadow: 0 2px 0 rgba(20, 80, 10, 0.6); }
+  .play:active { transform: scale(0.96); }
+  h2 { font-size: 15px; font-weight: 700; margin: 18px 0 8px; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+  .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .jump a { font-size: 13.5px; font-weight: 600; color: inherit; text-decoration: none; background: rgba(255, 255, 255, 0.72); border-radius: 999px; padding: 5px 11px; }
+  .jump a b { font-weight: 700; margin-right: 4px; }
+  .qr { display: flex; align-items: center; gap: 12px; margin-top: 18px; background: rgba(255, 255, 255, 0.8); border-radius: 16px; padding: 10px 14px 10px 10px; }
+  .qr img { width: 92px; height: 92px; image-rendering: pixelated; border-radius: 6px; }
+  .qr p { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  footer { text-align: center; color: #fff4e6; opacity: 0.6; font-size: 13px; padding: 0 20px 32px; line-height: 1.5; }
+  /* On a phone the QR code has nothing to do. */
+  @media (pointer: coarse) and (max-width: 820px) { .qr { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Game prototypes</h1>
+  <p>Two HTML puzzle games, 50 levels each. Made for phones; they also run in a desktop browser.</p>
+</header>
+<main>
+  <section class="card tf">
+    <img class="logo" src="tangle-flow/assets/logo.webp" alt="Tangle Flow">
+    <div class="hero-wrap"><img class="glow" src="tangle-flow/assets/home-glow.webp" alt=""><img class="hero" src="tangle-flow/assets/butterfly.webp" alt=""></div>
+    <p class="blurb">Tap a ball and its line slides away, unless another ball is in the way. Every level is a picture that turns into a finished illustration.</p>
+    <a class="play" href="tangle-flow/"><span>PLAY</span></a>
+    <h2>Jump to a level</h2>
+    <nav class="jump">
+      <a href="tangle-flow/?level=11"><b>11</b>Lock &amp; Key</a>
+      <a href="tangle-flow/?level=14"><b>14</b>Hard</a>
+      <a href="tangle-flow/?level=16"><b>16</b>Spike Ball</a>
+      <a href="tangle-flow/?level=19"><b>19</b>Super Hard</a>
+      <a href="tangle-flow/?level=21"><b>21</b>Bolt</a>
+      <a href="tangle-flow/?level=28"><b>28</b>Ice</a>
+      <a href="tangle-flow/?level=36"><b>36</b>Countdown</a>
+      <a href="tangle-flow/?level=49"><b>49</b>Eiffel Tower</a>
+      <a href="tangle-flow/?level=50"><b>50</b>Final</a>
+    </nav>
+    <div class="qr"><img src="site/qr-tangle-flow.png" alt="QR code for Tangle Flow"><p>Scan to play<br>on your phone</p></div>
+  </section>
+  <section class="card ls">
+    <img class="logo" src="loop-and-spool/assets/chatgpt/parts/logo.webp" alt="Loop &amp; Spool">
+    <div class="hero-wrap"><img class="hero" src="loop-and-spool/assets/chatgpt/levels/L01_m.webp" alt=""></div>
+    <p class="blurb">Sort the yarn until every spool holds one colour. Finished spools knit the level's picture, which becomes a knitted toy.</p>
+    <a class="play" href="loop-and-spool/"><span>Play</span></a>
+    <h2>Jump to a level</h2>
+    <nav class="jump">
+      <a href="loop-and-spool/?level=9"><b>9</b>Colored Spool</a>
+      <a href="loop-and-spool/?level=14"><b>14</b>Hard</a>
+      <a href="loop-and-spool/?level=17"><b>17</b>Mystery Yarn</a>
+      <a href="loop-and-spool/?level=19"><b>19</b>Super Hard</a>
+      <a href="loop-and-spool/?level=25"><b>25</b>Knot</a>
+      <a href="loop-and-spool/?level=33"><b>33</b>Stripe Spool</a>
+      <a href="loop-and-spool/?level=40"><b>40</b>12 spools</a>
+      <a href="loop-and-spool/?level=50"><b>50</b>Final</a>
+    </nav>
+    <div class="qr"><img src="site/qr-loop-and-spool.png" alt="QR code for Loop &amp; Spool"><p>Scan to play<br>on your phone</p></div>
+  </section>
+</main>
+<footer>Add <b>?level=N</b> to a game's address to open any level from 1 to 50.<br>Art made with ChatGPT · Sounds: Kenney (CC0), OpenGameArt (CC0) · Font: Fredoka (SIL OFL)</footer>
+</body>
+</html>
